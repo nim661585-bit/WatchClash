@@ -1,0 +1,98 @@
+package com.watchclash.app
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * 应用更新检测：从官网（平时上传下载页的站点）读取 version.json，
+ * 与本机版本比较，有新版则提示前往下载。
+ */
+object UpdateChecker {
+
+    /** 官网首页（也是下载页）。 */
+    const val HOME_URL = "https://aeeee7c87813854d1.app.workbuddy.host/index.html?sharecode=SLH2TS5GWT"
+    /** 版本信息文件，随下载页一起上传。 */
+    const val VERSION_URL = "https://aeeee7c87813854d1.app.workbuddy.host/version.json?sharecode=SLH2TS5GWT"
+    /** GitHub 仓库（源码与 Releases 安装包）。 */
+    const val GITHUB_URL = "https://github.com/nim661585-bit/WatchClash"
+
+    data class UpdateInfo(
+        val versionCode: Int,
+        val versionName: String,
+        val downloadUrl: String,
+        val notes: String,
+    )
+
+    /** 异步检测；回调在主线程。 */
+    fun check(context: Context, callback: (Result<UpdateInfo?>) -> Unit) {
+        Thread({
+            val result = try {
+                val conn = URL(VERSION_URL).openConnection() as HttpURLConnection
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.requestMethod = "GET"
+                val code = conn.responseCode
+                if (code != HttpURLConnection.HTTP_OK) {
+                    throw java.io.IOException("HTTP $code")
+                }
+                val text = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+                val json = JSONObject(text)
+                val info = UpdateInfo(
+                    versionCode = json.optInt("versionCode", -1),
+                    versionName = json.optString("versionName", ""),
+                    downloadUrl = json.optString("downloadUrl", HOME_URL),
+                    notes = json.optString("notes", ""),
+                )
+                val currentCode = try {
+                    context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+                } catch (_: Exception) {
+                    -1
+                }
+                if (info.versionCode > currentCode) Result.success(info) else Result.success(null)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            Handler(Looper.getMainLooper()).post { callback(result) }
+        }, "update-check").start()
+    }
+
+    /** 用浏览器打开官网/下载页。 */
+    fun openHome(context: Context) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(HOME_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    /** 用浏览器打开 GitHub 仓库；失败返回 false 以便界面提示地址。 */
+    fun openGithub(context: Context): Boolean {
+        return try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** 用浏览器打开新版本 APK 直链。 */
+    fun openDownload(context: Context, info: UpdateInfo) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+            openHome(context)
+        }
+    }
+}

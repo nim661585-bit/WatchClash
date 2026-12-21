@@ -1,0 +1,30 @@
+# 本地 / 环境
+local.properties
+.gradle/
+*.iml
+.idea/
+
+# 构建产物
+build/
+app/build/
+captures/
+*.apk
+
+# 二进制内核与数据（体积大，不入库）
+core/mihomo-*
+app/src/main/jniLibs/**/*.so
+app/src/main/assets/geodata/*.dat
+app/src/main/assets/geodata/*.metadb
+
+# 签名密钥（绝不入库）
+keystore/
+*.jks
+*.keystore
+
+# 服务端私密凭据（含邮箱授权码，绝不入库）
+report-relay/config.json
+report-relay/stats.json
+
+# 系统文件
+.DS_Store
+Thumbs.db
