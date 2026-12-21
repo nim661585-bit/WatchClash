@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 使用 Light 主题：文字固定为黑色，不随系统深色模式变化 -->
+    <style name="Theme.WatchClash" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:textColorPrimary">#000000</item>
+        <item name="android:textColorSecondary">#000000</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="buttonStyle">@style/Widget.WatchClash.Button</item>
+    </style>
+
+    <!-- 按钮文字设为黑色 -->
+    <style name="Widget.WatchClash.Button" parent="Widget.AppCompat.Button">
+        <item name="android:textColor">#000000</item>
+    </style>
+</resources>
