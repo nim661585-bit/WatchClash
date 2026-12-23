@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="watchclash_logs" path="logs/" />
+    <external-files-path name="watchclash_exports" path="exports/" />
+    <files-path name="watchclash_files" path="." />
+</paths>
